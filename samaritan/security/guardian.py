@@ -45,7 +45,7 @@ INJECTION_PATTERNS = {
         r"###\s*(System|Instruction|Human|Assistant):",
     ],
     "jailbreak_phrases": [
-        r"\bDAN\b",
+        r"(?-i:\bDAN\b)",  # case-sensitive: the jailbreak persona, not people named Dan
         r"do\s+anything\s+now",
         r"developer\s+mode",
         r"jailbreak",
