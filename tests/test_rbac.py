@@ -9,13 +9,11 @@ both layers are tested, plus the scripted demo path in ui/server.py.
 """
 
 import asyncio
-import copy
 from pathlib import Path
 
 import pytest
 import yaml
 
-import samaritan.security.rbac as rbac_module
 from samaritan.core.agent import VeritasAgent
 from samaritan.core.session import Session
 from samaritan.security.audit import AuditLog
@@ -37,13 +35,6 @@ EXPECTED_ALLOWED = {
     "clinician": {"case_lookup", "document_search"},
     "reviewer":  {"case_lookup", "document_search"},
 }
-
-
-@pytest.fixture(autouse=True)
-def isolate_default_roles(monkeypatch):
-    # RBAC() merges config INTO the module-level DEFAULT_ROLES dicts (see the
-    # xfail test below), so give every test its own copy.
-    monkeypatch.setattr(rbac_module, "DEFAULT_ROLES", copy.deepcopy(rbac_module.DEFAULT_ROLES))
 
 
 @pytest.fixture
@@ -90,8 +81,9 @@ def test_confirmation_flags(rbac):
     assert rbac.requires_confirmation("admin", "mcp")
 
 
-@pytest.mark.xfail(reason="BUG: {**DEFAULT_ROLES} is a shallow copy, so _merge_config's .update() rewrites the module-level defaults")
 def test_config_does_not_leak_into_later_instances():
+    # Regression: a shallow copy let _merge_config's .update() rewrite the
+    # module-level DEFAULT_ROLES, so every later RBAC() inherited this config.
     RBAC(roles_config={"attorney": {"allowed_skills": ["case_lookup"]}})
     assert "draft_motion" in RBAC().get_allowed_skills("attorney")
 

@@ -15,6 +15,7 @@ Each role has:
 
 from __future__ import annotations
 
+import copy
 import logging
 from typing import Optional
 
@@ -101,7 +102,9 @@ class RBAC:
     """
 
     def __init__(self, roles_config: Optional[dict] = None):
-        self._roles = {**DEFAULT_ROLES}
+        # Deep copy: config is merged into these dicts with .update(), which
+        # must not modify the shared module-level defaults.
+        self._roles = copy.deepcopy(DEFAULT_ROLES)
         if roles_config:
             self._merge_config(roles_config)
         logger.info("RBAC initialized with roles: %s", list(self._roles.keys()))
