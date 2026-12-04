@@ -1,0 +1,7 @@
+# Optional: push-to-talk voice input. Pulls in PyTorch (large download).
+# Without these, the app runs normally and the voice path reports
+# "openai-whisper not installed" instead of transcribing.
+-r requirements.txt
+
+openai-whisper==20250625
+sounddevice==0.5.6
