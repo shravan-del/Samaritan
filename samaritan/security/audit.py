@@ -150,7 +150,12 @@ class AuditLog:
         if not self._entries:
             return True, None
 
-        prev_hash = "0" * 64
+        # Anchor on the first retained entry: genesis if nothing has been
+        # dropped, otherwise its stored link to the last dropped entry. Once
+        # the in-memory cap rolls over, this verifies the retained window only;
+        # the JSONL file still holds (and reloads) the full chain.
+        first = self._entries[0]
+        prev_hash = "0" * 64 if first["seq"] == 0 else first["prev_hash"]
 
         for i, entry in enumerate(self._entries):
             # Reconstruct expected content

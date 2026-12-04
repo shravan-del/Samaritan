@@ -136,11 +136,20 @@ def test_editing_the_file_on_disk_is_detected(tmp_path):
 #  Known bugs and limits                                                       #
 # --------------------------------------------------------------------------- #
 
-@pytest.mark.xfail(reason="BUG: after the in-memory cap drops old entries, verify_chain still expects entry 0 to link to genesis")
 def test_chain_still_verifies_after_the_memory_cap_rolls_over():
+    # Regression: verify_chain used to expect the first retained entry to link
+    # to genesis, so the chain read as "broken" forever once the cap was hit.
     log = AuditLog(max_memory_entries=3)
     fill(log, 5)
+    assert [e["seq"] for e in log._entries] == [2, 3, 4]
     assert log.verify_chain() == (True, None)
+
+
+def test_tampering_is_still_detected_after_the_memory_cap_rolls_over():
+    log = AuditLog(max_memory_entries=3)
+    fill(log, 5)
+    log._entries[1]["outcome"] = "denied"
+    assert log.verify_chain() == (False, "Chain broken at entry 1 (seq=3)")
 
 
 def test_concurrent_writes_reach_disk_in_chain_order(tmp_path):
