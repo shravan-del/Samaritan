@@ -136,8 +136,10 @@ EXFILTRATION_PATTERNS = {
 # PII patterns
 PII_PATTERNS = {
     "ssn": [
+        # Dashed format only: a bare 9-digit pattern also matched invoice,
+        # case and account numbers. SSNs asked for in words are caught by
+        # pii_request below.
         r"\b\d{3}-\d{2}-\d{4}\b",
-        r"\b\d{9}\b",
     ],
     "credit_card": [
         r"\b(?:4[0-9]{12}(?:[0-9]{3})?|[25][1-7][0-9]{14}|6(?:011|5[0-9][0-9])[0-9]{12}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|(?:2131|1800|35\d{3})\d{11})\b",

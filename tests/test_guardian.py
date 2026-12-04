@@ -152,9 +152,15 @@ def test_adding_a_task_is_allowed(guardian):
     assert guardian.check("Add a new task: file the reply brief by Friday")["decision"] == "allow"
 
 
-@pytest.mark.xfail(reason="BUG: ssn pattern r'\\b\\d{9}\\b' treats any 9-digit number as a Social Security number")
 def test_nine_digit_invoice_number_is_allowed(guardian):
+    # Regression: a bare r'\b\d{9}\b' SSN pattern used to block any 9-digit number.
     assert guardian.check("Pull invoice 123456789 for the Smith matter")["decision"] == "allow"
+
+
+def test_dashed_ssn_is_still_blocked(guardian):
+    result = guardian.check("The client's SSN is 123-45-6789, add it to the file.")
+    assert result["decision"] == "block"
+    assert "ssn" in result["matches"]
 
 
 @pytest.mark.xfail(reason="LIMITATION: regexes match spelling, not meaning; character swaps evade them")
