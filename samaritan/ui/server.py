@@ -404,7 +404,7 @@ def _extract_tts_text(full_text: str, max_sentences: int = 2, max_chars: int = 4
 _DEMO_STEPS = [
     ("case_lookup",    {"case_id": "CASE-001"}),
     ("conflict_check", {"case_id": "CASE-001"}),
-    ("calendar",       {"case_id": "CASE-001", "action": "list_events"}),
+    ("calendar",       {"case_id": "CASE-001", "action": "list"}),
     ("document_search",{"case_id": "CASE-001"}),
     ("draft_motion",   {
         "case_id": "CASE-001",
