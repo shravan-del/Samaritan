@@ -170,6 +170,7 @@ samaritan/
   ui/index.html        single-file UI
   voice/               Whisper speech-to-text, Polly text-to-speech
   reviewer_tools/      offline mock model (added for review, not in the hackathon build)
+  test_live.py         manual smoke test against real Bedrock (needs AWS; not run by pytest)
 tests/                 pytest: guardian, rbac, audit
 ```
 
