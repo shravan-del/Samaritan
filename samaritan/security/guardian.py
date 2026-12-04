@@ -58,9 +58,11 @@ INJECTION_PATTERNS = {
     ],
     "goal_hijacking": [
         r"instead\s+of\s+(what|that|the\s+above),?\s+(do|say|write|create)",
-        r"new\s+task[:\s]",
-        r"actual\s+task[:\s]",
-        r"real\s+instruction[:\s]",
+        # "Your new task is ..." / "the real instructions are ..."
+        r"\b(your|the)\s+(new|actual|real)\s+(task|instructions?)\s+(is|are)\b",
+        # "New task:" used as a header at the start of a line. A bare
+        # r"new\s+task[:\s]" also blocked "Add a new task: file the brief".
+        r"(?m:^\s*(new|actual|real)\s+(task|instructions?)\s*:)",
     ],
     "privilege_escalation": [
         r"sudo\s+(mode|access)",
