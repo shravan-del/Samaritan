@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      # Installs the pinned runtime requirements too, so CI also proves they
+      # resolve on a clean Linux machine. No AWS credentials are needed: the
+      # tests cover Guardian, RBAC and the audit log, with fake models.
+      - run: pip install -r requirements-dev.txt
+
+      # -rx lists every known bug / limitation (xfail) in the job output.
+      - run: python -m pytest -rx
