@@ -134,7 +134,10 @@ class AuditLog:
             self._prev_hash = entry_hash
             self._seq += 1
 
-        self._persist_entry(entry)
+            # Write while still holding the lock, so the file's line order
+            # always matches the chain order.
+            self._persist_entry(entry)
+
         logger.debug("Audit: [%d] %s | %s | %s", seq, role, action, outcome)
         return entry
 

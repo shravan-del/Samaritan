@@ -143,16 +143,17 @@ def test_chain_still_verifies_after_the_memory_cap_rolls_over():
     assert log.verify_chain() == (True, None)
 
 
-@pytest.mark.xfail(reason="BUG: log() writes to disk after releasing the lock, so concurrent writers can store entries out of chain order")
 def test_concurrent_writes_reach_disk_in_chain_order(tmp_path):
+    # Regression: log() used to write to disk after releasing its lock, so a
+    # second writer could overtake the first and the file failed verification.
     path = str(tmp_path / "audit_log.jsonl")
     log = AuditLog(persist_path=path)
     write = log._persist_entry
     first_hashed, second_written = threading.Event(), threading.Event()
 
     def slow_first_write(entry):
-        # Deterministically reproduce the race: entry 0 has been hashed but
-        # its writer is paused, and entry 1 is written to disk first.
+        # Pause the writer of entry 0 after it is hashed and give entry 1 up to
+        # a second to overtake it. With the lock held during the write, it can't.
         if entry["seq"] == 0:
             first_hashed.set()
             second_written.wait(timeout=1)
