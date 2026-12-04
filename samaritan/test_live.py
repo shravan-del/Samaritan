@@ -8,7 +8,7 @@ Runs sequential live tests against real AWS Bedrock:
   4. Audit chain integrity check
 
 Usage:
-  cd /Users/sathikinasetti/samaritan
+  # from the repository root
   python -m samaritan.test_live
 
 Requires valid AWS credentials and Bedrock model access.
