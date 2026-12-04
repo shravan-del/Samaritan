@@ -436,7 +436,13 @@ async def run_demo_sequence(websocket: WebSocket, session, role: str) -> str:
         await websocket.send_json({"type": "tool_status", "tool": tool_name, "status": "running"})
 
         skill = _agent.skills.get(tool_name)
-        if skill is None:
+        # Same RBAC check the agent applies at dispatch: the scripted demo must
+        # not give a role a skill it could not get through the normal path.
+        denied = bool(_agent.rbac) and not _agent.rbac.can_use_skill(role, tool_name)
+        if denied:
+            result = f"Access denied: role '{role}' cannot use skill '{tool_name}'."
+            _agent._log("skill_denied", role, "denied", {"skill": tool_name})
+        elif skill is None:
             result = f"Skill '{tool_name}' not available."
         else:
             try:
@@ -465,7 +471,8 @@ async def run_demo_sequence(websocket: WebSocket, session, role: str) -> str:
 
         await websocket.send_json({"type": "tool_status", "tool": tool_name, "status": "done", "result_preview": preview})
 
-        _agent._log("skill_execute", role, "success", {"skill": tool_name, "input": params})
+        if not denied:
+            _agent._log("skill_execute", role, "success", {"skill": tool_name, "input": params})
 
     # ── Ask Nova to synthesize using real tool results ─────────────────
     synthesis_prompt = (

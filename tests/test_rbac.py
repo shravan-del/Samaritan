@@ -169,9 +169,9 @@ class SummaryOnlyLLM:
         return {"text": "summary", "tool_calls": [], "stop_reason": "end_turn"}
 
 
-def run_demo(monkeypatch, rbac, role):
+def run_demo(monkeypatch, rbac, role, audit=None):
     server = pytest.importorskip("samaritan.ui.server")
-    agent, skills = make_agent(rbac, SummaryOnlyLLM())
+    agent, skills = make_agent(rbac, SummaryOnlyLLM(), audit)
     monkeypatch.setattr(server, "_agent", agent)
     session = Session(session_id="s", user_role=role, case_id="CASE-001")
     asyncio.run(server.run_demo_sequence(FakeWebSocket(), session, role))
@@ -183,8 +183,12 @@ def test_demo_runs_all_five_skills_for_an_attorney(monkeypatch, rbac):
     assert all(len(s.calls) == 1 for s in skills.values())
 
 
-@pytest.mark.xfail(reason="BUG: run_demo_sequence calls skill.execute directly and never checks RBAC")
 def test_demo_respects_rbac_for_a_reviewer(monkeypatch, rbac):
-    skills = run_demo(monkeypatch, rbac, "reviewer")
-    assert skills["draft_motion"].calls == []
-    assert skills["conflict_check"].calls == []
+    # Regression: the scripted demo used to call every skill without an RBAC check.
+    audit = AuditLog()
+    skills = run_demo(monkeypatch, rbac, "reviewer", audit)
+
+    ran = {name for name, s in skills.items() if s.calls}
+    assert ran == {"case_lookup", "document_search"}
+    denied = {e["details"]["skill"] for e in audit.get_entries(action_filter="skill_denied")}
+    assert denied == {"conflict_check", "calendar", "draft_motion"}
