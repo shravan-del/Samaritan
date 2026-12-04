@@ -1,0 +1,5 @@
+# Test dependencies. CI installs this file, which also checks that the
+# pinned runtime requirements install cleanly on Linux.
+-r requirements.txt
+
+pytest==9.2.0
