@@ -95,8 +95,14 @@ def boot() -> dict:
     voice_cfg = settings.get("voice", {})
 
     # 2. Init NovaLLM
-    logger.info("[1/9] Initializing NovaLLM (AWS Bedrock)...")
-    from samaritan.core.nova_inference import NovaLLM
+    if os.environ.get("SAMARITAN_MOCK_LLM") == "1":
+        # Reviewer tooling (added after the hackathon): an offline, deterministic
+        # stand-in with the same interface, so the app runs without AWS.
+        logger.warning("[1/9] SAMARITAN_MOCK_LLM=1: using offline MockNovaLLM, no Bedrock calls.")
+        from samaritan.reviewer_tools.mock_llm import MockNovaLLM as NovaLLM
+    else:
+        logger.info("[1/9] Initializing NovaLLM (AWS Bedrock)...")
+        from samaritan.core.nova_inference import NovaLLM
 
     chat_model = model_cfg.get("chat", {})
     embed_model = model_cfg.get("embeddings", {})
