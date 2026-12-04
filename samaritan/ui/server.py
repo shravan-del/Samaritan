@@ -405,7 +405,7 @@ _DEMO_STEPS = [
     ("case_lookup",    {"case_id": "CASE-001"}),
     ("conflict_check", {"case_id": "CASE-001"}),
     ("calendar",       {"case_id": "CASE-001", "action": "list"}),
-    ("document_search",{"case_id": "CASE-001"}),
+    ("document_search",{"case_id": "CASE-001", "query": "accident report medical records"}),
     ("draft_motion",   {
         "case_id": "CASE-001",
         "motion_type": "motion_for_summary_judgment",
